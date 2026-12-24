@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>GoldSim - XAUUSD Practice Terminal</title>
+<link rel="stylesheet" href="terminal.css">
+</head><body>
+<!-- ============ top bar: replay "time machine" controls ============ -->
+<div class="bar" id="top">
+ <b class="logo">GoldSim</b><span id="liveTag" style="display:none">● LIVE</span><span class="sep"></span>
+ <span class="chip" title="Your account balance. Changes when a trade CLOSES, and is saved to disk after every close.">Balance <b id="tBal">-</b></span>
+ <span class="chip" title="Balance + floating profit/loss of open trades. Moves live.">Equity <b id="tEq">-</b></span><span class="sep"></span>
+ <input type="datetime-local" id="dt" value="2026-03-18T17:55"><select id="zone"></select>
+ <button id="startBtn" class="primary" title="Start a replay session at this date/time. Your account (balance + history) carries over.">▶ Start replay</button><button id="gotoBtn" title="Move this session to the date/time in the box, back or forward. Your trades and account stay (no new session).">⇄ Go to</button>
+ <button id="liveBtn" class="live" title="Real-time prices from your MetaTrader 5 demo terminal (MT5 must be open)">● Go live</button><span class="sep"></span>
+ <span id="spd" class="replayOnly"></span><span class="sep replayOnly"></span>
+ <button id="pause" class="replayOnly">⏸ Pause</button><button class="replayOnly" data-b="60" title="Go back 1 minute">−1m</button><button class="replayOnly" data-b="120">−2m</button><button class="replayOnly" id="backCustom" title="Go back by any amount of time">−…</button><button class="replayOnly" data-j="60">+1m</button><button class="replayOnly" data-j="300">+5m</button><button class="replayOnly" data-j="3600">+1h</button><button id="news" class="replayOnly">Next news</button>
+ <span id="newsNext" class="small"></span><button id="sessBtn" title="Save or load a practice session">💾 Sessions</button><button id="acctBtn" title="Demo account settings">⚙ Account</button><button id="acctReset" title="Wipe the account and start again with a new balance">⟲ Reset account</button><span class="clock" id="clock">not started</span>
+</div>
+<div id="main">
+ <!-- ============ left: instrument panel ============ -->
+ <div id="left"><div class="panelh">Instruments</div>
+  <div class="inst"><b>XAUUSDm</b><div class="q"><span id="iBid" class="dn">-</span> <span id="iAsk" class="up">-</span></div><div class="small" id="iSpr"></div></div>
+  <div class="panelh" style="margin-top:8px">Upcoming news</div>
+  <div class="seg" id="snFilter"><button data-f="all" class="on">All</button><button data-f="high">High</button><button data-f="key">NFP/CPI/FOMC</button></div>
+  <div id="sideNews"></div>
+  <div class="small note">For practice only. Intra-minute movement is simulated.</div>
+ </div>
+ <!-- ============ centre: chart ============ -->
+ <div id="center">
+  <div id="chartbar">
+   <b title="Symbol">XAU/USD</b><span class="sep"></span><span id="tfs"></span><span class="sep"></span>
+   <span class="dd"><button id="indBtn">ƒx Indicators</button><div class="menu" id="indMenu"></div></span><span class="sep"></span>
+   <button id="hUndo" title="Undo (Ctrl+Z)"></button><button id="hRedo" title="Redo (Ctrl+Y)"></button><span class="sep"></span>
+   <button id="hShot" title="Download a screenshot of the chart">📷</button><button id="hFull" title="Full screen">⛶</button>
+   <span class="grow"></span><button id="hSell" class="qs">Sell -</button><span class="qm" id="hSpr">-</span><button id="hBuy" class="qb">Buy -</button>
+  </div>
+  <div id="chartrow"><div id="drawBar"></div><div id="flyout"></div><div id="chartwrap"><div id="chart"></div><canvas id="overlay"></canvas><div id="ohlc"></div><div id="legend"></div><div id="newsTip"></div><div id="drawStyle"></div></div></div>
+  <div id="chartfoot"><span id="ranges"></span><span class="grow"></span><span id="fClock" class="small"></span><span class="small">&nbsp;auto</span></div>
+ </div>
+ <!-- ============ right: order panel ============ -->
+ <div id="right"><div class="panelh">XAUUSDm <span class="small">Gold vs US Dollar</span><div class="small" id="acctInfo"></div></div>
+  <select id="formSel" title="Order form type"><option value="regular">Regular form</option><option value="one">One-click form</option><option value="risk">Risk calculator form</option></select>
+  <input type="checkbox" id="oneClick" style="display:none">
+  <div id="mktBtns"><div class="tradebtns"><button id="sellBtn" class="sell"><small>Sell</small><span id="sellPx">-</span></button>
+   <div id="sprMid">-</div><button id="buyBtn" class="buy"><small>Buy</small><span id="buyPx">-</span></button></div></div>
+  <div class="seg"><button id="mMarket" class="on">Market</button><button id="mPending">Pending</button></div>
+  <div id="pendingBox" style="display:none">
+   <select id="pType"><option value="buy_limit">Buy Limit</option><option value="sell_limit">Sell Limit</option><option value="buy_stop">Buy Stop</option><option value="sell_stop">Sell Stop</option></select>
+   <div class="row"><label>Price</label><input id="pPrice" type="number" step="0.01"><button id="pFill" title="use current price">now</button></div>
+  </div>
+  <div id="riskBox" style="display:none"><div class="ol">Risk <span class="small">(max loss if the stop loss is hit)</span></div>
+   <div class="fld"><input id="rcRisk" type="number" step="any" value="1"><select id="rcUnit" class="un"><option value="pct">% of equity</option><option value="usd">USD</option></select></div></div>
+  <div class="ol">Volume</div>
+  <div class="fld"><input id="vol" type="number" value="0.01" min="0.01" step="0.01"><span class="un">Lots</span><button id="volM">−</button><button id="volP">+</button></div>
+  <div class="ol">Take Profit</div>
+  <div class="fld"><input id="tp" type="number" step="any" placeholder="Not set"><button class="clr" data-clr="tp" title="Clear">✕</button><select id="tpUnit" class="un"><option value="price">Price</option><option value="pips">Pips</option><option value="money">Money</option><option value="pct">% of equity</option></select><button data-st="tp" data-d="-1">−</button><button data-st="tp" data-d="1">+</button></div>
+  <div class="small sumln" id="tpInfo"></div>
+  <div class="ol">Stop Loss</div>
+  <div class="fld"><input id="sl" type="number" step="any" placeholder="Not set"><button class="clr" data-clr="sl" title="Clear">✕</button><select id="slUnit" class="un"><option value="price">Price</option><option value="pips">Pips</option><option value="money">Money</option><option value="pct">% of equity</option></select><button data-st="sl" data-d="-1">−</button><button data-st="sl" data-d="1">+</button></div>
+  <div class="small sumln" id="slInfo"></div>
+  <div id="confirmBar" style="display:none"><input id="why" maxlength="300" placeholder="Why this trade? (optional, Claude remembers it)" title="Your reason is saved with the trade. After it closes, Claude writes a lesson from it and uses it in later suggestions."><button id="confirmBtn" class="primary" style="width:100%">Confirm</button><button id="cancelBtn" style="width:100%;margin-top:6px">Cancel</button></div>
+  <button id="placePending" class="primary" style="display:none;width:100%;margin-top:8px">Place order</button>
+  <div id="ordDetails" class="det"></div><a href="#" id="detMore" class="small">More ▾</a>
+  <div class="small" id="volInfo"></div>
+  <div id="reqMargin" style="display:none"></div>
+  <div id="orderMsg" class="msg"></div>
+ </div>
+</div>
+<!-- ============ bottom: positions / pending / history + account ============ -->
+<div id="bottom">
+ <div class="tabs"><button class="on" data-tab="open">Open positions <b id="nOpen">0</b></button><button data-tab="pend">Pending orders <b id="nPend">0</b></button>
+  <button data-tab="hist">Closed orders</button><button data-tab="news">News</button><button data-tab="jrnl">Journal</button><button data-tab="bal">Balance history</button><button data-tab="stats">Statistics</button><span class="grow"></span><button id="closeAll">Close all</button></div>
+ <div id="tables">
+  <table id="tOpen"><thead><tr><th>Ticket</th><th>Time</th><th>Type</th><th>Volume</th><th>Open price</th><th>S/L</th><th>T/P</th><th>Price</th><th>Swap</th><th>Profit</th><th></th></tr></thead><tbody></tbody></table>
+  <table id="tPend" style="display:none"><thead><tr><th>Ticket</th><th>Time</th><th>Type</th><th>Volume</th><th>Price</th><th>S/L</th><th>T/P</th><th>Now</th><th></th></tr></thead><tbody></tbody></table>
+  <table id="tHist" style="display:none"><thead><tr><th>Ticket</th><th>Open time</th><th>Type</th><th>Volume</th><th>Open</th><th>Close time</th><th>Close</th><th>Reason</th><th>Commission</th><th>Profit</th></tr></thead><tbody></tbody></table>
+  <div id="jrnlPane" style="display:none"><div class="row"><button id="jrnlCsv">Export journal CSV</button><span class="small">A chart screenshot is taken automatically when a trade opens. Type a note and press Enter. Hotkeys: <b>B</b> buy, <b>S</b> sell, <b>C</b> close all.</span></div>
+   <table id="tJrnl"><thead><tr><th>Ticket</th><th>Opened</th><th>Type</th><th>Volume</th><th>Entry</th><th>SL</th><th>TP</th><th>Exit</th><th>Reason</th><th>Net P/L</th><th>R</th><th>Note</th><th>Chart</th></tr></thead><tbody></tbody></table></div>
+  <div id="balPane" style="display:none"><div class="row"><span class="small" id="balInfo"></span><button id="balCsv">Export CSV</button></div><div id="balWrap"><canvas id="balCanvas"></canvas><div id="balTbl"><table id="tBal2"><thead><tr><th>#</th><th>Closed (sim time)</th><th>Ticket</th><th>Type</th><th>Lots</th><th>Net P/L</th><th>Balance after</th><th>Session</th><th>Reason</th></tr></thead><tbody></tbody></table></div></div></div>
+  <div id="statsPane" style="display:none"><div><select id="statScope"><option value="all">All time (whole account)</option><option value="session">This session only</option></select><div id="statsCards"></div></div><div id="statsCharts"><canvas id="eqCanvas"></canvas><canvas id="barHour"></canvas><canvas id="barDay"></canvas></div></div>
+  <div id="newsPane" style="display:none"><div class="row"><button id="newsImport">Import news CSV…</button><button id="newsTpl">Download CSV template</button>
+   <input type="file" id="newsFile" accept=".csv,text/csv" hidden><span class="small" id="newsInfo">Upcoming events show name, time and impact only. Actual and previous values appear when the release time passes.</span></div>
+   <table id="tNews"><thead><tr><th>Time</th><th>Impact</th><th>Event</th><th>Forecast</th><th>Previous</th><th>Actual</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+ </div>
+ <div id="account"><div><small title="Changes only when a trade closes">Balance (closed)</small><b id="aBal">-</b></div><div title="Equity = Balance + floating P/L. Moves live with your open trades. Balance only changes when a trade is closed (same as MT5)."><small>Equity (live)</small><b id="aEq" style="color:#f0b90b">-</b></div><div><small>Margin</small><b id="aMar">-</b></div>
+  <div><small>Free margin</small><b id="aFree">-</b></div><div><small>Margin level</small><b id="aLvl">-</b></div><div><small>Floating P/L</small><b id="aFl">-</b></div>
+  <div class="grow" id="msg">Choose a date and time, then press Start. The dates you can use depend on the price data you loaded.</div></div>
+</div>
+<div id="setModal"><div class="box"><h3 style="margin:0 0 8px">Demo account settings</h3>
+ <div id="setForm"></div><div class="small" id="setInfo"></div>
+ <div class="row end"><button id="setCancel">Close</button><button id="setApply" class="primary">Apply</button></div><div id="setMsg" class="msg"></div></div></div>
+<div id="sessModal"><div class="box" style="width:960px;max-width:95vw"><h3 style="margin:0 0 8px">Practice sessions</h3>
+ <div class="row"><input id="sessName" maxlength="40" placeholder="session name"><button id="sessSave" class="primary">Save current session</button></div>
+ <div class="small">Saves your account, open trades, history, notes, screenshots, drawings and the replay time. <b>Update</b> overwrites that save with what you have now. <b>Continue</b> picks up exactly where you stopped. <b>Replay day</b> restarts the same day with a fresh account.</div>
+ <table id="sessList"></table><div class="row end"><button id="sessClose">Close</button></div><div id="sessMsg" class="msg"></div></div></div>
+<div id="shotView"><img id="shotImg" alt="chart at entry"></div>
+<div id="modal" style="display:none"><div class="box"><div id="modalText"></div><div id="modalInputs"></div><div class="row end"><button id="mCancel">Cancel</button><button id="mOk" class="primary">OK</button></div></div></div>
+<script src="lightweight-charts.js"></script>
+<script src="tabs.js"></script>
+<script src="indicators.js"></script>
+<script src="terminal.js"></script>
+<script src="draw.js"></script>
+<script src="draw2.js"></script>
+<script src="news.js"></script>
+<script src="journal.js"></script>
+<script src="ai.js"></script>
+</body></html>

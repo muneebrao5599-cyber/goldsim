@@ -1,0 +1,37 @@
+{
+  "_note": "ALL broker-behaviour rules live in this one file. They are APPROXIMATIONS of Exness behaviour, not the exact rules. Change anything. Times are UTC unless stated.",
+
+  "spread": {
+    "hour_multiplier_utc": {"0": 1.3, "1": 1.3, "2": 1.15, "3": 1.1, "4": 1.1, "5": 1.1, "6": 1.05, "7": 1.0, "8": 1.0, "9": 1.0, "10": 1.0, "11": 1.0, "12": 1.0, "13": 1.0, "14": 1.0, "15": 1.0, "16": 1.0, "17": 1.0, "18": 1.05, "19": 1.1, "20": 1.2, "21": 1.6, "22": 1.8, "23": 1.5},
+    "jitter": 0.12,
+    "rollover": {"enabled": true, "ny_hour": 17, "minutes_before": 5, "minutes_after": 20, "multiplier": 5.0},
+    "weekend_open": {"enabled": true, "minutes": 30, "multiplier": 4.0}
+  },
+
+  "news": {
+    "enabled": true,
+    "high":   {"spread_multiplier": 8.0, "spread_minutes_before": 5,  "spread_minutes_after": 20, "max_leverage": 100, "leverage_minutes_before": 15, "leverage_minutes_after": 10, "slippage_multiplier": 5.0},
+    "medium": {"spread_multiplier": 3.0, "spread_minutes_before": 3,  "spread_minutes_after": 10, "max_leverage": null, "leverage_minutes_before": 0,  "leverage_minutes_after": 0,  "slippage_multiplier": 2.0},
+    "low":    {"spread_multiplier": 1.3, "spread_minutes_before": 0,  "spread_minutes_after": 3,  "max_leverage": null, "leverage_minutes_before": 0,  "leverage_minutes_after": 0,  "slippage_multiplier": 1.0}
+  },
+
+  "slippage": {
+    "off":       {"mean_points": 0,  "max_points": 0,   "positive_prob": 0.0},
+    "small":     {"mean_points": 15, "max_points": 80,  "positive_prob": 0.4},
+    "realistic": {"mean_points": 50, "max_points": 400, "positive_prob": 0.3}
+  },
+
+  "delay": {
+    "_note": "Execution delay in seconds of MARKET time (the simulator ticks once per second).",
+    "off":       {"min_s": 0, "max_s": 0},
+    "small":     {"min_s": 1, "max_s": 1},
+    "realistic": {"min_s": 1, "max_s": 3}
+  },
+
+  "swap": {
+    "_note": "Values read from your Exness demo (XAUUSDm): swap in POINTS per lot per night, tripled on Wednesday. Charged at the New York 17:00 rollover, Monday to Friday.",
+    "long_points": -477.8, "short_points": 0.0, "triple_weekday": 2, "ny_hour": 17
+  },
+
+  "leverage_options": [2, 5, 10, 20, 25, 30, 50, 100, 200, 400, 500, 600, 800, 1000, 2000, "unlimited"]
+}

@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Price data, and your own practice account
+data/*.parquet
+data/SAMPLE_PRICES.txt
+data/account/
+data/sessions/
+data/workspaces/
+config/user_settings.json
+config/claude_trading.json

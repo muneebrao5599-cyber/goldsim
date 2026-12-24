@@ -1,0 +1,9 @@
+fastapi==0.167.0
+uvicorn==0.56.0
+pandas==3.1.2
+numpy==2.5.5
+pyarrow==26.0.1
+pytest==9.2.0
+httpx==0.29.0
+# Only needed to re-export data from your own MT5 demo account (Windows only, Python 3.12 or older):
+MetaTrader5==5.0.6231; sys_platform == "win32" and python_version < "3.13"

@@ -1,0 +1,12 @@
+{
+  "balance": 1000.0,
+  "leverage": 200,
+  "contract_size": 100,
+  "min_lot": 0.01,
+  "lot_step": 0.01,
+  "max_lot": 200.0,
+  "commission_per_lot_round_turn": 0.0,
+  "margin_call_level": 60.0,
+  "stop_out_level": 0.0,
+  "gap_fill_threshold": 0.5
+}

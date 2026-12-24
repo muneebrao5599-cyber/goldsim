@@ -1,0 +1,48 @@
+{
+ "_note": "APPROXIMATIONS of Exness account types for XAUUSD, matched to the Exness account table (min spread / commission / unlimited max leverage). Spreads are in US dollars (0.20 = 200 points). Commission is per lot, per side. Edit freely.",
+ "Standard": {
+  "typical_spread": 0.2,
+  "min_spread": 0.1,
+  "fixed_spread": 0.2,
+  "commission_per_lot_per_side": 0.0,
+  "margin_call_level": 60,
+  "stop_out_level": 0,
+  "description": "Min deposit 10 USD, min spread 0.2 pips, no commission."
+ },
+ "Standard Cent": {
+  "typical_spread": 0.3,
+  "min_spread": 0.15,
+  "fixed_spread": 0.3,
+  "commission_per_lot_per_side": 0.0,
+  "margin_call_level": 60,
+  "stop_out_level": 0,
+  "description": "Min deposit 10 USD, min spread 0.3 pips, no commission. Cent account: smaller lots (this simulator already trades the cent symbol XAUUSDm)."
+ },
+ "Pro": {
+  "typical_spread": 0.15,
+  "min_spread": 0.08,
+  "fixed_spread": 0.15,
+  "commission_per_lot_per_side": 0.0,
+  "margin_call_level": 60,
+  "stop_out_level": 0,
+  "description": "Min deposit 200 USD, min spread 0.1 pips, no commission."
+ },
+ "Raw Spread": {
+  "typical_spread": 0.05,
+  "min_spread": 0.0,
+  "fixed_spread": 0.06,
+  "commission_per_lot_per_side": 3.5,
+  "margin_call_level": 60,
+  "stop_out_level": 0,
+  "description": "Min deposit 200 USD, 0 pips minimum spread, commission up to 3.50 USD per lot per side."
+ },
+ "Zero": {
+  "typical_spread": 0.0,
+  "min_spread": 0.0,
+  "fixed_spread": 0.0,
+  "commission_per_lot_per_side": 0.05,
+  "margin_call_level": 60,
+  "stop_out_level": 0,
+  "description": "Min deposit 200 USD, 0 pips on top instruments, commission from 0.05 USD per lot per side (Exness lists 'from'; the real gold commission may be higher - edit it)."
+ }
+}
